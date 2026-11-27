@@ -1,0 +1,68 @@
+MYAPP 0.1 - Programa en modo texto para MS-DOS
+==============================================
+
+(Describe aqui que hace el programa.)
+
+Requisitos
+----------
+- Watcom C/C++ 11.0 (u Open Watcom 1.9 / 2.0) para compilar.
+- DOS/4GW (viene con Watcom: BINW\DOS4GW.EXE) para ejecutar.
+- Tarjeta VGA para el modo 80x50 (con /25 funciona en 80x25).
+- Raton opcional (CTMOUSE, MOUSE.COM o el de Windows 98).
+
+Variables de entorno (por ejemplo en AUTOEXEC.BAT):
+
+    SET WATCOM=C:\WATCOM
+    SET PATH=%WATCOM%\BINW;%PATH%
+    SET INCLUDE=%WATCOM%\H
+    SET DOS4G=QUIET
+
+Compilar
+--------
+    cd \MYAPP
+    wmake
+
+Se genera BIN\MYAPP.EXE. No hace falta tocar el MAKEFILE al crear o
+borrar ficheros .C: cada vez que ejecutas wmake, TOOLS\FILELIST.EXE
+busca MAIN.C y todos los .C de SRC y UTILS. "wmake clean" borra todo
+lo compilado.
+
+Para llevarlo a otro PC (el 486): MYAPP.EXE y DOS4GW.EXE, en la misma
+carpeta. TOOLS\UPLOAD.BAT copia el proyecto de F: a C:\CODE, lo
+compila y sube los dos ficheros al FTP. Guarda BIN\MYAPP.CFG antes de
+borrar la copia y lo devuelve tras compilar: la configuracion no se
+pierde.
+
+Uso
+---
+    MYAPP [/25 | /50]
+
+    /25, /50   usa 80x25 u 80x50 solo esta vez
+
+Teclas
+------
+    F10         Abrir el menu (y Alt + letra roja: Alt+F, Alt+O, Alt+H)
+    F1          Ayuda de teclas
+    F4          Opciones
+    Alt+X       Salir
+
+Opciones
+--------
+Options > Settings (F4). Se guardan en MYAPP.CFG, junto a MYAPP.EXE,
+y se cargan cada vez que arranca. Es texto y se puede editar a mano:
+
+    rows=50        tamano de pantalla: 25 = 80x25, 50 = 80x50
+
+Ficheros del codigo
+-------------------
+    MAIN.C     Arranque y bucle principal
+    SRC\       El codigo del programa (.C), una carpeta por seccion
+    HEADER\    Sus .H, con las mismas carpetas que SRC
+    UTILS\     Pequena libreria: pantalla, teclado, raton, eventos, texto
+    TOOLS\     FILELIST.C (lista de ficheros para wmake) y UPLOAD.BAT
+    DOCS\      Este manual
+    TESTS\     Pruebas en Linux con gcc (sh tests/runtests.sh)
+    BIN\       MYAPP.EXE y MYAPP.CFG (los crea wmake)
+    OBJ\       Ficheros compilados (los crea wmake)
+
+    Ver .claude\CLAUDE.md para la descripcion completa de cada modulo.

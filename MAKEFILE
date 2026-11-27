@@ -1,0 +1,59 @@
+# MAKEFILE - Builds the program in BIN with Watcom (just run: wmake)
+#
+#   wmake          build BIN\MYAPP.EXE (only the files that changed)
+#   wmake clean    delete everything that was built
+#
+# The .C files are NOT listed here: to add a file, just create it in
+# SRC or UTILS. Every time you run wmake:
+#
+#   1. TOOLS\FILELIST.EXE (built the first time) looks for MAIN.C and
+#      all the .C files in SRC and UTILS, and writes OBJ\OBJECTS.MK:
+#      the list of files and how to compile each one.
+#   2. wmake runs again with that list and compiles what changed.
+#      The .OBJ files go to OBJ, the program to BIN.
+
+# The name of the program (8 letters at most): BIN\MYAPP.EXE
+PROGRAM = myapp
+
+CC     = wcc386
+# -zq quiet, -w4 all warnings, -ox optimize, -bt=dos target DOS,
+# -mf flat memory model, -i= folders where the .H files are
+CFLAGS = -zq -w4 -ox -bt=dos -mf -i=header -i=utils
+
+!ifndef MAKING_PROGRAM
+
+# ------------------------------------------------------------------
+# Step 1: make the file list, then call wmake again for step 2
+# ------------------------------------------------------------------
+all: tools\filelist.exe .SYMBOLIC
+    tools\filelist.exe
+    wmake -h MAKING_PROGRAM=1 bin\$(PROGRAM).exe
+
+tools\filelist.exe: tools\filelist.c
+    wcl386 -zq -bt=dos -l=dos4g -fo=tools\filelist.obj -fe=tools\filelist.exe tools\filelist.c
+
+!else
+
+# ------------------------------------------------------------------
+# Step 2: compile the files that changed and link the program.
+# DOS command lines are limited to 127 characters, so the linker
+# reads its options from a file (OBJ\PROGRAM.LNK).
+# ------------------------------------------------------------------
+!include obj\objects.mk
+
+bin\$(PROGRAM).exe: $(OBJECTS)
+    %create obj\program.lnk
+    %append obj\program.lnk system dos4g
+    %append obj\program.lnk name bin\$(PROGRAM)
+    for %i in ($(OBJECTS)) do %append obj\program.lnk file %i
+    wlink @obj\program.lnk
+
+!endif
+
+clean: .SYMBOLIC
+    @if exist obj\*.obj del obj\*.obj
+    @if exist obj\objects.mk del obj\objects.mk
+    @if exist obj\program.lnk del obj\program.lnk
+    @if exist tools\filelist.obj del tools\filelist.obj
+    @if exist tools\filelist.exe del tools\filelist.exe
+    @if exist bin\$(PROGRAM).exe del bin\$(PROGRAM).exe
